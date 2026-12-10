@@ -1,16 +1,16 @@
 # Audit Project Skill
 
-Skill audit toàn diện một project/repo bất kỳ (phần mềm, data/ML, nghiên cứu, hạ tầng, tài liệu): phân tích nguyên nhân gốc (RCA) và lập roadmap theo thứ tự phụ thuộc, kèm verdict sẵn sàng (readiness).
+A comprehensive audit skill for any project/repo (software, data/ML, research, infrastructure, documentation): root cause analysis (RCA) and a dependency-ordered roadmap, with a readiness verdict.
 
-Mỗi kết luận trong báo cáo đều gắn với bằng chứng kiểm tra lại được, mỗi vấn đề truy tới nguyên nhân gốc, và mỗi bước sửa có lý do thứ tự rõ ràng.
+Every conclusion in the report is tied to re-checkable evidence, every issue is traced to its root cause, and every remediation step has a clear ordering rationale.
 
-## Cấu trúc repo
+## Repository structure
 
 ```
 ├── project-audit/
-│   ├── SKILL.md              # Hướng dẫn chính của skill (7 pha audit)
-│   ├── README.md             # Mô tả ngắn gói skill
-│   ├── references/           # Tài liệu chuyên sâu cho từng pha
+│   ├── SKILL.md              # Main skill guide (7 audit phases)
+│   ├── README.md             # Short package description (Vietnamese)
+│   ├── references/           # In-depth docs for each phase
 │   │   ├── 01-scope-and-inventory.md
 │   │   ├── 02-system-lifecycle-mapping.md
 │   │   ├── 03-audit-dimensions.md
@@ -21,65 +21,67 @@ Mỗi kết luận trong báo cáo đều gắn với bằng chứng kiểm tra 
 │   │   ├── 08-self-check.md
 │   │   └── 09-worked-examples.md
 │   └── scripts/
-│       └── audit_inventory.py  # Kiểm kê chỉ-đọc (Phase 1)
+│       └── audit_inventory.py  # Read-only inventory (Phase 1)
+├── README.md                 # This file (English)
+├── README-vi.md              # Vietnamese version
 └── LICENSE
 ```
 
-## Cài đặt như một skill
+## Install as a skill
 
-Copy thư mục `project-audit/` vào thư mục skills của agent bạn dùng, ví dụ:
+Copy the `project-audit/` folder into your agent's skills directory, for example:
 
 ```bash
 # Claude Code
 cp -r project-audit ~/.claude/skills/
 
-# Các agent hỗ trợ chuẩn Agent Skills khác
+# Other agents supporting the Agent Skills standard
 cp -r project-audit .agents/skills/
 ```
 
-Skill tự kích hoạt khi bạn yêu cầu audit, rà soát, đánh giá project/repo, RCA, due diligence kỹ thuật...
+The skill triggers when you ask for an audit, review, project/repo assessment, RCA, technical due diligence...
 
-## Quy trình 7 pha
+## The 7-phase workflow
 
-| Pha | Nội dung |
+| Phase | Content |
 |---|---|
-| 0 | Chốt phạm vi và hợp đồng audit |
-| 1 | Kiểm kê (inventory) — chạy `audit_inventory.py` |
-| 2 | Bản đồ system / lifecycle / interface / vòng phản hồi |
-| 3 | Thăm dò theo 13 chiều audit |
-| 4 | Kiểm chứng bằng chạy thật, ma trận claim–evidence |
-| 5 | Finding và RCA (contain / fix / prevent / detect) |
-| 6 | Mức độ P0–P3, verdict readiness, roadmap dạng gate |
-| 7 | Tự kiểm và giao báo cáo |
+| 0 | Fix the scope and audit contract |
+| 1 | Inventory — run `audit_inventory.py` |
+| 2 | System / lifecycle / interface / feedback-loop map |
+| 3 | Probe along 13 audit dimensions |
+| 4 | Verify by actually running things, claim–evidence matrix |
+| 5 | Findings and RCA (contain / fix / prevent / detect) |
+| 6 | Severity P0–P3, readiness verdict, gate-based roadmap |
+| 7 | Self-check and deliver the report |
 
-Độ sâu chọn được: **Quick**, **Standard** (mặc định), **Deep**.
+Available depths: **Quick**, **Standard** (default), **Deep**.
 
-## Script kiểm kê
+## Inventory script
 
-Chỉ-đọc, chỉ dùng thư viện chuẩn, không cần mạng:
+Read-only, standard library only, no network needed:
 
 ```bash
-python3 project-audit/scripts/audit_inventory.py /đường/dẫn/project
-python3 project-audit/scripts/audit_inventory.py /đường/dẫn/project --json
+python3 project-audit/scripts/audit_inventory.py /path/to/project
+python3 project-audit/scripts/audit_inventory.py /path/to/project --json
 ```
 
-Script thu thập bằng chứng cứng trong một lần: số file/LOC, manifest rỗng, trạng thái git, archive lồng nhau, file trùng tên khác nội dung, đường dẫn tuyệt đối hard-code, dấu hiệu secret, test bị skip, entry point.
+The script collects hard evidence in one pass: file/LOC counts, empty manifests, git state, nested archives, same-name files with different content, hard-coded absolute paths, secret hints, skipped tests, entry points.
 
-## Đầu ra mặc định
+## Default outputs
 
-- `<TÊN_PROJECT>_AUDIT_RCA.md` theo template báo cáo
-- Evidence ledger (mỗi finding trỏ tới evidence ID)
-- Sơ đồ Mermaid: system map, từng lifecycle, đồ thị tổng
-- Tóm tắt điều hành trong một trang + verdict readiness
+- `<PROJECT_NAME>_AUDIT_RCA.md` following the report template
+- Evidence ledger (every finding points to an evidence ID)
+- Mermaid diagrams: system map, each lifecycle, overall graph
+- One-page executive summary + readiness verdict
 
-## Khi nào nên dùng
+## When to use it
 
-- "Project này có ổn không?", "Sẵn sàng release chưa?"
-- Technical due diligence trước khi nhận bàn giao
-- Tìm nguyên nhân gốc vì sao project khó tái lập / lộn xộn
-- Audit lại chính một báo cáo audit có sẵn
+- "Is this project healthy?", "Is it ready to release?"
+- Technical due diligence before taking over a codebase
+- Root-cause hunting for why a project is hard to reproduce / messy
+- Auditing an existing audit report
 
-Không dùng cho review một PR/diff nhỏ hay debug một lỗi đơn lẻ.
+Not for reviewing a single small PR/diff or debugging one isolated bug.
 
 ## License
 
